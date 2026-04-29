@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "OAuth Flow Analyzer",
+  "version": "1.0.0",
+  "description": "Intercepts and analyzes OAuth 2.0 / OIDC authentication flows in real time. For authorized security testing only.",
+  "permissions": [
+    "webRequest",
+    "webNavigation",
+    "storage",
+    "tabs",
+    "sidePanel",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "OAuth Flow Analyzer"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["modules/*.js", "page-hook.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

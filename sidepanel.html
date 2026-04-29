@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>OAuth Flow Analyzer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">OAE</span>
+      <div>
+        <h1>OAuth Flow Analyzer</h1>
+        <p class="subtitle">Authorized security research tool</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-clear" class="btn-ghost" title="Delete all captured flows">Clear all</button>
+    </div>
+  </header>
+
+  <section class="flowlist">
+    <div class="flowlist-head">
+      <span>Captured flows</span>
+      <span id="flow-count" class="muted">0</span>
+    </div>
+    <ul id="flow-list"></ul>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="diagram">Flow Diagram</button>
+    <button class="tab" data-tab="findings">Findings <span id="badge-findings" class="badge">0</span></button>
+    <button class="tab" data-tab="requests">Requests</button>
+    <button class="tab" data-tab="tokens">Token Inspector</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main>
+    <!-- Diagram tab -->
+    <section class="tab-panel active" data-panel="diagram">
+      <div id="flow-meta" class="flow-meta"></div>
+      <div id="diagram-container">
+        <svg id="diagram" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet"></svg>
+      </div>
+      <div class="legend">
+        <span><span class="dot dot-green"></span>Secure</span>
+        <span><span class="dot dot-yellow"></span>Warning</span>
+        <span><span class="dot dot-red"></span>Vulnerable</span>
+      </div>
+      <div id="step-detail" class="panel-detail" hidden>
+        <h3>Step detail</h3>
+        <pre id="step-detail-body"></pre>
+      </div>
+      <div class="export-row">
+        <button id="btn-export" class="btn">Export markdown report</button>
+      </div>
+    </section>
+
+    <!-- Findings tab -->
+    <section class="tab-panel" data-panel="findings">
+      <div class="severity-filter">
+        <label><input type="checkbox" data-sev="critical" checked> Critical</label>
+        <label><input type="checkbox" data-sev="high" checked> High</label>
+        <label><input type="checkbox" data-sev="medium" checked> Medium</label>
+        <label><input type="checkbox" data-sev="low" checked> Low</label>
+        <label><input type="checkbox" data-sev="info" checked> Info</label>
+      </div>
+      <ul id="findings-list" class="findings-list"></ul>
+    </section>
+
+    <!-- Requests tab -->
+    <section class="tab-panel" data-panel="requests">
+      <ul id="requests-list" class="requests-list"></ul>
+      <div id="request-detail" class="request-detail" hidden></div>
+    </section>
+
+    <!-- Token Inspector tab -->
+    <section class="tab-panel" data-panel="tokens">
+      <div class="token-row">
+        <label for="token-input">Paste a JWT or pick a captured token:</label>
+        <select id="token-picker"><option value="">— captured tokens in current flow —</option></select>
+        <textarea id="token-input" rows="4" placeholder="eyJhbGciOi..."></textarea>
+        <button id="btn-decode" class="btn">Decode</button>
+      </div>
+      <div id="token-output" class="token-output"></div>
+    </section>
+
+    <!-- Settings tab -->
+    <section class="tab-panel" data-panel="settings">
+      <h3>Module toggles</h3>
+      <ul class="settings-list" id="settings-modules"></ul>
+      <h3>Thresholds</h3>
+      <label>state/nonce minimum entropy (bits/char)
+        <input type="number" id="set-entropy" min="0" max="8" step="0.1" />
+      </label>
+      <label>retain captured flows for (hours)
+        <input type="number" id="set-retain" min="1" max="720" step="1" />
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="set-persist" />
+        Persist captured flows in IndexedDB
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="set-enabled" />
+        Capture enabled
+      </label>
+      <div class="actions">
+        <button id="btn-save-settings" class="btn">Save</button>
+        <button id="btn-reset-settings" class="btn-ghost">Reset to defaults</button>
+      </div>
+      <p class="muted small">All processing happens locally. No data leaves the browser.</p>
+    </section>
+  </main>
+
+  <script src="modules/jwt.js"></script>
+  <script src="modules/entropy.js"></script>
+  <script src="renderer/diagram.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
