@@ -1,15 +1,12 @@
 # OAuth Flow Analyzer
 
-A professional Chrome extension for analyzing OAuth 2.0 and OIDC 
-authentication flows during authorized penetration testing engagements.
+A professional Chrome extension for analyzing OAuth 2.0 and OIDC authentication flows during authorized penetration testing engagements.
 
 ---
 
 ## What It Does
 
-Intercepts, dissects, and visualizes OAuth flows in real time — detecting 
-misconfigurations and vulnerabilities using 100% locally written logic. 
-No external APIs. No data leaves your browser.
+Intercepts, dissects, and visualizes OAuth flows in real time — detecting misconfigurations and vulnerabilities using 100% locally written logic. No external APIs. No data leaves your browser.
 
 ---
 
@@ -43,7 +40,7 @@ No external APIs. No data leaves your browser.
 
 1. Clone this repo
 ```bash
-   git clone https://github.com/x0verFl0w/oauth-flow-analyzer.git
+git clone https://github.com/x0verFl0w/oauth-flow-analyzer.git
 ```
 2. Open Chrome → `chrome://extensions/`
 3. Enable **Developer Mode**
@@ -53,6 +50,8 @@ No external APIs. No data leaves your browser.
 ---
 
 ## File Structure
+
+```
 oauth-flow-analyzer/
 ├── manifest.json
 ├── background.js          # Service worker: webRequest + IDB + analyzers
@@ -64,12 +63,13 @@ oauth-flow-analyzer/
 ├── renderer/
 │   └── diagram.js         # SVG flow diagram, no libraries
 └── modules/
-├── entropy.js         # Shannon entropy + state validation
-├── pkce.js            # Async S256 verifier→challenge match
-├── redirect.js        # Open redirect, pollution, traversal, scheme
-├── token-leak.js      # Query/fragment/Referer/code-reuse/postMessage
-├── jwt.js             # Hand-rolled base64url + JWT analyzer
-└── flow-tracker.js    # State-correlated multi-step flow object
+    ├── entropy.js         # Shannon entropy + state validation
+    ├── pkce.js            # Async S256 verifier→challenge match
+    ├── redirect.js        # Open redirect, pollution, traversal, scheme
+    ├── token-leak.js      # Query/fragment/Referer/code-reuse/postMessage
+    ├── jwt.js             # Hand-rolled base64url + JWT analyzer
+    └── flow-tracker.js    # State-correlated multi-step flow object
+```
 
 ---
 
@@ -81,18 +81,21 @@ oauth-flow-analyzer/
 | Flow with `state=12345` | 🟠 STATE_LOW_ENTROPY + STATE_NUMERIC |
 | `code_challenge_method=plain` | 🟠 PKCE_PLAIN |
 | `id_token` with `alg:none` | 🔴 JWT_ALG_NONE |
+| Missing `state` parameter | 🔴 STATE_MISSING (CSRF) |
+| `postMessage` to wildcard origin | 🟡 POSTMESSAGE_WILDCARD |
 
 ---
 
 ## Design Notes
 
 - All 8 modules written from scratch — zero dependencies
-- Token response bodies captured via MAIN-world fetch/XHR monkey-patch 
-  (webRequest alone can't see response bodies in MV3)
+- Token response bodies captured via MAIN-world fetch/XHR monkey-patch
+  (webRequest alone cannot see response bodies in MV3)
 - PKCE verification is cryptographic via `crypto.subtle` SHA-256
 - Flows persisted in IndexedDB, auto-purged via `chrome.alarms`
 - SVG diagram renderer with color-coded nodes and click handlers
 - Markdown export generates a full pentest report with severity matrix
+- All processing happens locally — no data leaves the browser
 
 ---
 
